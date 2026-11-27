@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.Python
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Local application data
+data/uploads/*
+data/processed/*
+data/exports/*
+!data/uploads/.gitkeep
+!data/processed/.gitkeep
+!data/exports/.gitkeep
+
+# Private datasets and generated analytics artifacts
+*.csv
+*.xlsx
+*.xlsm
+*.parquet
+*.feather
+*.pkl
+*.pickle
+*.pdf
+*.html
+reports/
+exports/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local configuration
+.env
+.env.*
+!.env.example
+
