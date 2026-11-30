@@ -2,7 +2,7 @@
 
 InsightFlow is a local, Streamlit-based analytics assistant for uploading datasets, profiling data, cleaning records, exploring trends, detecting statistical anomalies, and generating business insights with an optional local Ollama model.
 
-This repository is being built incrementally. Phases 1 and 2 establish the application shell, development environment, and validated dataset upload workflow; additional feature modules will be added and tested separately.
+This repository is being built incrementally. Phases 1–7 establish the application shell, validated data workflow, visual analytics, anomaly detection, and safe local AI analysis; additional reporting and Power BI modules will be added and tested separately.
 
 ## Technology stack
 
@@ -29,6 +29,8 @@ InsightFlow/
 │   └── cleaning_service.py
 │   └── eda_service.py
 │   └── anomaly_service.py
+│   └── ollama_service.py
+│   └── ai_analyst_service.py
 ├── utils/                # Validation and file helpers
 ├── data/
 │   ├── uploads/
@@ -86,6 +88,7 @@ OLLAMA_MODEL=llama3.2
 4. Data cleaning and preprocessing ✅
 5. Exploratory data analysis and interactive charts ✅
 6. Isolation Forest anomaly detection ✅
+7. Safe Ollama-powered analysis ✅
 3. Automated profiling
 4. Cleaning and preprocessing
 5. EDA and interactive visualizations
@@ -101,4 +104,5 @@ OLLAMA_MODEL=llama3.2
 - LLM responses will not be executed as Python or SQL.
 - Calculated values will be produced by validated application operations.
 - Ollama is optional; the non-AI analytics workflow remains functional without it.
+- Model output is displayed as text only and is never executed as Python or SQL.
 
