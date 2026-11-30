@@ -25,6 +25,7 @@ APPLICATION_MODULES = (
     "services.insights_service",
     "services.report_service",
     "services.powerbi_service",
+    "services.dashboard_service",
     "utils.file_handler",
     "utils.validators",
 )

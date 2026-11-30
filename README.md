@@ -1,10 +1,11 @@
 # InsightFlow
 
-InsightFlow is a local Streamlit analytics assistant for turning CSV and Excel files into useful, explainable insights. It supports data validation, profiling, cleaning, interactive exploration, anomaly detection, optional local AI analysis, business reports, PDF exports, and Power BI-ready data bundles.
+InsightFlow is a local Streamlit analytics assistant for turning CSV and Excel files into useful, explainable insights. It supports data validation, profiling, cleaning, interactive exploration, anomaly detection, an actual-data home dashboard, optional local AI analysis, business reports, PDF exports, and Power BI-ready data bundles.
 
 ## Features
 
 - Upload CSV, XLSX, and XLSM datasets with encoding, size, row-count, and schema validation.
+- Review a data-backed dashboard with dataset count, record and column counts, quality signals, findings, and session activity.
 - Profile columns, missing values, duplicates, cardinality, and numeric summaries.
 - Clean missing values, duplicate rows, and numeric outliers with a transparent change log.
 - Explore distributions, correlations, category breakdowns, and time trends with Plotly.
@@ -15,7 +16,7 @@ InsightFlow is a local Streamlit analytics assistant for turning CSV and Excel f
 
 ## Technology
 
-- Python 3.11+
+- Python 3.10+ (the project is developed and tested with Python 3.11)
 - Streamlit
 - Pandas, NumPy, SciPy, and scikit-learn
 - Plotly
@@ -39,6 +40,7 @@ InsightFlow/
 |   |-- reports.py
 |   `-- powerbi.py
 |-- services/                      Testable analytics and export services
+|   |-- dashboard_service.py
 |   |-- profiling_service.py
 |   |-- cleaning_service.py
 |   |-- eda_service.py
@@ -49,6 +51,7 @@ InsightFlow/
 |   |-- report_service.py
 |   `-- powerbi_service.py
 |-- utils/                         File parsing and validation helpers
+|   `-- session_state.py            Streamlit session-state helpers
 |-- tests/                         Automated unit and smoke tests
 |-- data/                          Runtime folders; user data is ignored by Git
 |-- .streamlit/config.toml         Committed UI theme configuration
@@ -112,10 +115,14 @@ Run the complete automated suite from the project directory:
 
 The tests cover upload parsing, profiling, cleaning, EDA, anomaly detection, AI safety, report generation, Power BI exports, and application imports.
 
+## Git and data hygiene
+
+Runtime uploads and generated outputs are ignored only in their application or output directories. The repository does not globally ignore every CSV, Excel, or PDF file, so legitimate sample data and documentation can be tracked when intentionally added outside those private/output paths. Keep private files under `data/private/` and generated artifacts under `data/generated/`, `data/exports/`, `reports/`, or `exports/`.
+
 ## Security and privacy
 
 - Uploaded datasets and generated exports remain local and are excluded from Git by default.
-- `.env` files, private datasets, caches, and generated reports are ignored.
+- `.env` files, private datasets, caches, and generated reports are ignored by scoped rules.
 - Files are parsed as data and are never treated as executable code.
 - Ollama receives only the bounded, aggregated context prepared by the application.
 - Model responses are displayed as text and are never executed as Python or SQL.

@@ -7,6 +7,7 @@ import streamlit as st
 
 from config.settings import settings
 from utils.file_handler import get_excel_sheet_names, load_dataset
+from utils.session_state import record_activity
 from utils.validators import DatasetValidationError
 
 
@@ -52,6 +53,7 @@ def render_upload_page() -> None:
         key = _dataset_key(loaded.file_name, loaded.sheet_name)
         datasets[key] = loaded
         st.session_state["active_dataset_key"] = key
+        record_activity(f"Loaded {loaded.file_name} ({len(loaded.dataframe):,} rows)")
         st.success(f"Loaded {loaded.file_name}")
 
     active_key = st.session_state.get("active_dataset_key")

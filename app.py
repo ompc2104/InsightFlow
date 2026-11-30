@@ -1,5 +1,6 @@
 """InsightFlow Streamlit entry point."""
 
+import plotly.express as px
 import streamlit as st
 
 from modules.upload import render_upload_page
@@ -10,6 +11,8 @@ from modules.anomaly_detection import render_anomaly_page
 from modules.ai_analyst import render_ai_analyst_page
 from modules.reports import render_reports_page
 from modules.powerbi import render_powerbi_export_page, render_powerbi_guide_page
+from services.dashboard_service import build_dashboard_snapshot
+from utils.session_state import initialize_session_state
 
 
 st.set_page_config(
@@ -23,9 +26,10 @@ st.set_page_config(
 def main() -> None:
     """Render the application shell and available feature pages."""
     st.title("InsightFlow")
-    st.caption("GenAI-powered data analytics assistant")
+    st.caption("Local-first data analytics assistant with optional AI analysis")
 
-    datasets = st.session_state.setdefault("datasets", {})
+    initialize_session_state()
+    datasets = st.session_state["datasets"]
 
     with st.sidebar:
         st.header("Navigation")
@@ -74,15 +78,65 @@ def main() -> None:
         render_powerbi_export_page()
         return
 
-    active_dataset = datasets.get(st.session_state.get("active_dataset_key"))
-    record_count = len(active_dataset.dataframe) if active_dataset else 0
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Datasets", f"{len(datasets):,}")
-    col2.metric("Records analyzed", f"{record_count:,}")
-    col3.metric("Insights generated", "0")
+    _render_dashboard(datasets)
 
-    if section != "Home Dashboard":
-        st.info(f"{section} will be implemented in a later phase.")
+
+def _render_dashboard(datasets: dict) -> None:
+    """Render actual session and active-dataset facts on the home page."""
+    snapshot = build_dashboard_snapshot(
+        datasets, st.session_state.get("active_dataset_key")
+    )
+    st.header("Home Dashboard")
+    if snapshot.active_dataset_name:
+        st.caption(f"Active dataset: {snapshot.active_dataset_name}")
+    else:
+        st.info("Upload a dataset to populate the dashboard with real metrics.")
+
+    metric_columns = st.columns(7)
+    metric_columns[0].metric("Datasets", f"{snapshot.dataset_count:,}")
+    metric_columns[1].metric("Records", f"{snapshot.records:,}")
+    metric_columns[2].metric("Columns", f"{snapshot.columns:,}")
+    metric_columns[3].metric("Missing values", f"{snapshot.missing_values:,}")
+    metric_columns[4].metric("Duplicates", f"{snapshot.duplicate_rows:,}")
+    metric_columns[5].metric("Numerical", f"{snapshot.numerical_columns:,}")
+    metric_columns[6].metric("Categorical", f"{snapshot.categorical_columns:,}")
+
+    if snapshot.dataset_summary.empty:
+        return
+
+    st.subheader("Dataset overview")
+    st.dataframe(snapshot.dataset_summary, use_container_width=True, hide_index=True)
+    chart_data = snapshot.dataset_summary.melt(
+        id_vars=["Dataset"],
+        value_vars=["Missing values", "Duplicate rows"],
+        var_name="Quality measure",
+        value_name="Count",
+    )
+    st.plotly_chart(
+        px.bar(
+            chart_data,
+            x="Dataset",
+            y="Count",
+            color="Quality measure",
+            barmode="group",
+            title="Data-quality signals by dataset",
+        ),
+        use_container_width=True,
+    )
+
+    findings_column, activity_column = st.columns(2)
+    with findings_column:
+        st.subheader(f"Calculated insights ({snapshot.insights_generated:,})")
+        for finding in snapshot.findings:
+            st.write(f"- {finding}")
+    with activity_column:
+        st.subheader("Recent activity")
+        activity_log = st.session_state.get("activity_log", [])
+        if not activity_log:
+            st.info("No activity recorded in this session yet.")
+        else:
+            for entry in activity_log[:8]:
+                st.caption(f"{entry['timestamp']} - {entry['message']}")
 
 
 if __name__ == "__main__":

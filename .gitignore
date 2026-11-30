@@ -23,18 +23,13 @@ data/exports/*
 !data/processed/.gitkeep
 !data/exports/.gitkeep
 
-# Private datasets and generated analytics artifacts
-*.csv
-*.xlsx
-*.xlsm
-*.parquet
-*.feather
-*.pkl
-*.pickle
-*.pdf
-*.html
-reports/
-exports/
+# Private datasets and generated analytics artifacts.
+# Keep these rules scoped so legitimate samples and documentation elsewhere in
+# the repository can be tracked normally.
+/data/private/
+/data/generated/
+/reports/
+/exports/
 
 # IDE and OS files
 .vscode/
