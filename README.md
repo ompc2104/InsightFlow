@@ -28,6 +28,7 @@ InsightFlow/
 │   └── profiling_service.py
 │   └── cleaning_service.py
 │   └── eda_service.py
+│   └── anomaly_service.py
 ├── utils/                # Validation and file helpers
 ├── data/
 │   ├── uploads/
@@ -84,6 +85,7 @@ OLLAMA_MODEL=llama3.2
 3. Automated profiling ✅
 4. Data cleaning and preprocessing ✅
 5. Exploratory data analysis and interactive charts ✅
+6. Isolation Forest anomaly detection ✅
 3. Automated profiling
 4. Cleaning and preprocessing
 5. EDA and interactive visualizations
