@@ -25,6 +25,8 @@ InsightFlow/
 ├── modules/
 │   └── upload.py         # CSV/Excel upload and preview
 ├── services/             # Analytics and integration services
+│   └── profiling_service.py
+│   └── cleaning_service.py
 ├── utils/                # Validation and file helpers
 ├── data/
 │   ├── uploads/
@@ -78,6 +80,8 @@ OLLAMA_MODEL=llama3.2
 
 1. Architecture and environment setup ✅
 2. CSV/Excel upload and validation ✅
+3. Automated profiling ✅
+4. Data cleaning and preprocessing ✅
 3. Automated profiling
 4. Cleaning and preprocessing
 5. EDA and interactive visualizations

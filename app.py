@@ -3,6 +3,8 @@
 import streamlit as st
 
 from modules.upload import render_upload_page
+from modules.profiling import render_profiling_page
+from modules.cleaning import render_cleaning_page
 
 
 st.set_page_config(
@@ -40,6 +42,12 @@ def main() -> None:
 
     if section == "Upload Dataset":
         render_upload_page()
+        return
+    if section == "Data Profiling":
+        render_profiling_page()
+        return
+    if section == "Data Cleaning":
+        render_cleaning_page()
         return
 
     active_dataset = datasets.get(st.session_state.get("active_dataset_key"))
