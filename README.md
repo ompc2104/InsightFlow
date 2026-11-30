@@ -31,6 +31,8 @@ InsightFlow/
 │   └── anomaly_service.py
 │   └── ollama_service.py
 │   └── ai_analyst_service.py
+│   └── insights_service.py
+│   └── report_service.py
 ├── utils/                # Validation and file helpers
 ├── data/
 │   ├── uploads/
