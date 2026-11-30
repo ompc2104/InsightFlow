@@ -9,6 +9,7 @@ from modules.eda import render_eda_page
 from modules.anomaly_detection import render_anomaly_page
 from modules.ai_analyst import render_ai_analyst_page
 from modules.reports import render_reports_page
+from modules.powerbi import render_powerbi_export_page, render_powerbi_guide_page
 
 
 st.set_page_config(
@@ -39,6 +40,7 @@ def main() -> None:
                 "AI Data Analyst",
                 "Anomaly Detection",
                 "Reports and Exports",
+                "Power BI Exports",
                 "Power BI Guide",
             ],
             index=0,
@@ -64,6 +66,12 @@ def main() -> None:
         return
     if section == "Reports and Exports":
         render_reports_page()
+        return
+    if section == "Power BI Guide":
+        render_powerbi_guide_page()
+        return
+    if section == "Power BI Exports":
+        render_powerbi_export_page()
         return
 
     active_dataset = datasets.get(st.session_state.get("active_dataset_key"))
