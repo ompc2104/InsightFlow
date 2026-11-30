@@ -50,8 +50,9 @@ InsightFlow/
 |   |-- insights_service.py
 |   |-- report_service.py
 |   `-- powerbi_service.py
-|-- utils/                         File parsing and validation helpers
-|   `-- session_state.py            Streamlit session-state helpers
+|-- utils/                         File parsing and presentation helpers
+|   |-- session_state.py            Streamlit session-state helpers
+|   `-- ui.py                       Shared theme and UI components
 |-- tests/                         Automated unit and smoke tests
 |-- data/                          Runtime folders; user data is ignored by Git
 |-- .streamlit/config.toml         Committed UI theme configuration
@@ -103,6 +104,10 @@ Upload limits protect the local app from accidentally loading an impractical fil
 5. Use AI Analyst for optional narrative questions about the computed dataset summary.
 6. Open Reports and Exports for business summaries and PDF output.
 7. Open Power BI Exports to download a ZIP bundle, then follow Power BI Guide for import and relationship suggestions.
+
+## UI design system
+
+InsightFlow uses a centralized Streamlit presentation layer in `utils/ui.py`. It provides the premium dark theme, navy sidebar, blue/violet accents, shared page headers, rounded metric cards, empty states, and dark Plotly styling used across the application. The theme is configured in `.streamlit/config.toml` and does not add frontend dependencies.
 
 ## Testing and validation
 

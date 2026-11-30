@@ -5,14 +5,19 @@ from __future__ import annotations
 import streamlit as st
 
 from services.profiling_service import profile_dataset
+from utils.ui import dataset_label, empty_state, page_header
 
 
 def render_profiling_page() -> None:
     """Render calculated dataset quality and descriptive statistics."""
-    st.header("Data Profiling")
+    page_header(
+        "Understand your data",
+        "Data Profiling",
+        "Inspect schema quality, distributions, missingness, and numeric relationships.",
+    )
     datasets = st.session_state.get("datasets", {})
     if not datasets:
-        st.info("Upload a dataset first to generate its profile.")
+        empty_state("No dataset to profile", "Upload a CSV or Excel file to generate a profile.")
         return
 
     keys = list(datasets)
@@ -22,7 +27,7 @@ def render_profiling_page() -> None:
         "Dataset",
         keys,
         index=default_index,
-        format_func=lambda key: key.replace("::", " — ").rstrip(" —"),
+        format_func=dataset_label,
     )
     st.session_state["active_dataset_key"] = selected_key
     loaded = datasets[selected_key]

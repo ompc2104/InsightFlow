@@ -5,12 +5,13 @@ from __future__ import annotations
 import streamlit as st
 
 from services.powerbi_service import build_powerbi_exports, powerbi_package_bytes
+from utils.ui import dataset_label, empty_state, page_header
 
 
 def _dataset_selector() -> tuple[str, object] | None:
     datasets = st.session_state.get("datasets", {})
     if not datasets:
-        st.info("Upload a dataset first to prepare Power BI exports.")
+        empty_state("No Power BI source yet", "Upload a dataset to prepare tidy tables for Power BI Desktop.")
         return None
     keys = list(datasets)
     active_key = st.session_state.get("active_dataset_key")
@@ -18,7 +19,7 @@ def _dataset_selector() -> tuple[str, object] | None:
         "Dataset",
         keys,
         index=keys.index(active_key) if active_key in keys else 0,
-        format_func=lambda key: key.replace("::", " — ").rstrip(" —"),
+        format_func=dataset_label,
     )
     st.session_state["active_dataset_key"] = selected_key
     loaded = datasets[selected_key]
@@ -29,7 +30,11 @@ def _dataset_selector() -> tuple[str, object] | None:
 
 def render_powerbi_export_page() -> None:
     """Render Power BI tables and a downloadable ZIP package."""
-    st.header("Power BI Exports")
+    page_header(
+        "Connect your insights",
+        "Power BI Exports",
+        "Download tidy, dataset-agnostic tables designed for Power BI Desktop.",
+    )
     selection = _dataset_selector()
     if selection is None:
         return
@@ -58,7 +63,11 @@ def render_powerbi_export_page() -> None:
 
 def render_powerbi_guide_page() -> None:
     """Render a concise Power BI Desktop connection guide."""
-    st.header("Power BI Guide")
+    page_header(
+        "Connect with confidence",
+        "Power BI Guide",
+        "A short path from exported tables to a clear, maintainable Power BI model.",
+    )
     st.markdown(
         """### Connect the exported tables
 

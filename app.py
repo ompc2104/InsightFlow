@@ -13,6 +13,7 @@ from modules.reports import render_reports_page
 from modules.powerbi import render_powerbi_export_page, render_powerbi_guide_page
 from services.dashboard_service import build_dashboard_snapshot
 from utils.session_state import initialize_session_state
+from utils.ui import apply_ui_theme, page_header, style_figure
 
 
 st.set_page_config(
@@ -25,16 +26,20 @@ st.set_page_config(
 
 def main() -> None:
     """Render the application shell and available feature pages."""
-    st.title("InsightFlow")
-    st.caption("Local-first data analytics assistant with optional AI analysis")
-
     initialize_session_state()
+    apply_ui_theme()
     datasets = st.session_state["datasets"]
 
     with st.sidebar:
-        st.header("Navigation")
+        st.markdown(
+            '<div class="if-brand"><span class="if-brand-mark">✦</span>'
+            '<span class="if-brand-name">InsightFlow</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown('<div class="if-sidebar-caption">Your personal analytics workspace</div>', unsafe_allow_html=True)
+        st.divider()
         section = st.radio(
-            "Select a section",
+            "Workspace",
             [
                 "Home Dashboard",
                 "Upload Dataset",
@@ -86,20 +91,30 @@ def _render_dashboard(datasets: dict) -> None:
     snapshot = build_dashboard_snapshot(
         datasets, st.session_state.get("active_dataset_key")
     )
-    st.header("Home Dashboard")
+    page_header(
+        "Overview",
+        "Home Dashboard",
+        "A live view of your datasets, quality signals, and calculated insights.",
+    )
     if snapshot.active_dataset_name:
         st.caption(f"Active dataset: {snapshot.active_dataset_name}")
     else:
         st.info("Upload a dataset to populate the dashboard with real metrics.")
 
-    metric_columns = st.columns(7)
-    metric_columns[0].metric("Datasets", f"{snapshot.dataset_count:,}")
-    metric_columns[1].metric("Records", f"{snapshot.records:,}")
-    metric_columns[2].metric("Columns", f"{snapshot.columns:,}")
-    metric_columns[3].metric("Missing values", f"{snapshot.missing_values:,}")
-    metric_columns[4].metric("Duplicates", f"{snapshot.duplicate_rows:,}")
-    metric_columns[5].metric("Numerical", f"{snapshot.numerical_columns:,}")
-    metric_columns[6].metric("Categorical", f"{snapshot.categorical_columns:,}")
+    # Split the KPI grid into two rows so values remain readable on laptop screens.
+    primary_metrics = st.columns(4)
+    primary_metrics[0].metric("Datasets", f"{snapshot.dataset_count:,}")
+    primary_metrics[1].metric("Records", f"{snapshot.records:,}")
+    primary_metrics[2].metric("Columns", f"{snapshot.columns:,}")
+    primary_metrics[3].metric("Calculated insights", f"{snapshot.insights_generated:,}")
+
+    quality_metrics = st.columns(3)
+    quality_metrics[0].metric("Missing values", f"{snapshot.missing_values:,}")
+    quality_metrics[1].metric("Duplicate rows", f"{snapshot.duplicate_rows:,}")
+    quality_metrics[2].metric(
+        "Numeric / categorical",
+        f"{snapshot.numerical_columns:,} / {snapshot.categorical_columns:,}",
+    )
 
     if snapshot.dataset_summary.empty:
         return
@@ -113,14 +128,14 @@ def _render_dashboard(datasets: dict) -> None:
         value_name="Count",
     )
     st.plotly_chart(
-        px.bar(
+        style_figure(px.bar(
             chart_data,
             x="Dataset",
             y="Count",
             color="Quality measure",
             barmode="group",
             title="Data-quality signals by dataset",
-        ),
+        )),
         use_container_width=True,
     )
 

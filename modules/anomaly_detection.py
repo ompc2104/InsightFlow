@@ -8,6 +8,7 @@ import plotly.express as px
 import streamlit as st
 
 from services.anomaly_service import AnomalyDetectionError, AnomalyResult, detect_anomalies
+from utils.ui import dataset_label, empty_state, page_header, style_figure
 
 
 def _render_anomaly_chart(result: AnomalyResult) -> None:
@@ -32,19 +33,23 @@ def _render_anomaly_chart(result: AnomalyResult) -> None:
             hover_data=["Anomaly score"],
             title=f"Potential anomalies in {columns[0]}",
         )
-    st.plotly_chart(figure, use_container_width=True)
+        st.plotly_chart(style_figure(figure), use_container_width=True)
 
 
 def render_anomaly_page() -> None:
     """Render Isolation Forest controls, results, chart, and download."""
-    st.header("Anomaly Detection")
+    page_header(
+        "Find the unexpected",
+        "Anomaly Detection",
+        "Use statistical signals to surface unusual records for human review.",
+    )
     st.warning(
         "Anomaly flags are statistical indicators of unusual records. They do not "
         "prove an error, fraud, or business problem."
     )
     datasets = st.session_state.get("datasets", {})
     if not datasets:
-        st.info("Upload a dataset first to detect potential anomalies.")
+        empty_state("No dataset to scan", "Upload a dataset with numeric features to run anomaly detection.")
         return
 
     keys = list(datasets)
@@ -53,7 +58,7 @@ def render_anomaly_page() -> None:
         "Dataset",
         keys,
         index=keys.index(active_key) if active_key in keys else 0,
-        format_func=lambda key: key.replace("::", " — ").rstrip(" —"),
+        format_func=dataset_label,
     )
     st.session_state["active_dataset_key"] = selected_key
     dataframe = datasets[selected_key].dataframe
@@ -91,6 +96,8 @@ def render_anomaly_page() -> None:
     metric_columns[0].metric("Records analyzed", f"{len(result.scored_data):,}")
     metric_columns[1].metric("Potential anomalies", f"{len(result.flagged_rows):,}")
     metric_columns[2].metric("Features", f"{len(result.selected_columns):,}")
+    st.caption(f"{len(result.flagged_rows) / max(len(result.scored_data), 1):.1%} of records flagged for review")
+    st.progress(min(len(result.flagged_rows) / max(len(result.scored_data), 1), 1.0))
     _render_anomaly_chart(result)
     st.subheader("Flagged records")
     st.dataframe(result.flagged_rows, use_container_width=True, hide_index=True)

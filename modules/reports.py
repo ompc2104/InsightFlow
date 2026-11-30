@@ -6,14 +6,19 @@ import streamlit as st
 
 from services.insights_service import generate_business_insights
 from services.report_service import dataframe_csv_bytes, excel_report_bytes, pdf_report_bytes
+from utils.ui import dataset_label, empty_state, page_header
 
 
 def render_reports_page() -> None:
     """Render deterministic insights and downloadable report formats."""
-    st.header("Reports and Exports")
+    page_header(
+        "Turn analysis into action",
+        "Reports and Exports",
+        "Review calculated findings and download polished, shareable report formats.",
+    )
     datasets = st.session_state.get("datasets", {})
     if not datasets:
-        st.info("Upload a dataset first to generate reports.")
+        empty_state("No report source yet", "Upload a dataset to generate business insights and exports.")
         return
 
     keys = list(datasets)
@@ -22,7 +27,7 @@ def render_reports_page() -> None:
         "Dataset",
         keys,
         index=keys.index(active_key) if active_key in keys else 0,
-        format_func=lambda key: key.replace("::", " — ").rstrip(" —"),
+        format_func=dataset_label,
     )
     st.session_state["active_dataset_key"] = selected_key
     loaded = datasets[selected_key]
@@ -58,6 +63,7 @@ def render_reports_page() -> None:
 
     report_name = loaded.file_name.rsplit(".", 1)[0]
     st.subheader("Download reports")
+    st.caption("Choose a format for sharing, further analysis, or archival.")
     download_columns = st.columns(3)
     download_columns[0].download_button("Download CSV", dataframe_csv_bytes(report_dataframe), f"{report_name}_processed.csv", "text/csv")
     download_columns[1].download_button("Download Excel report", excel_report_bytes(report_dataframe, insights, anomaly_result), f"{report_name}_report.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

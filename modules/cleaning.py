@@ -16,6 +16,7 @@ from services.cleaning_service import (
     remove_duplicate_rows,
     rename_column,
 )
+from utils.ui import dataset_label, empty_state, page_header
 
 
 def _working_dataframe(dataset_key: str, original):
@@ -35,10 +36,14 @@ def _show_operation_error(error: CleaningError) -> None:
 
 def render_cleaning_page() -> None:
     """Render cleaning controls and a preview of the independent working copy."""
-    st.header("Data Cleaning")
+    page_header(
+        "Prepare your data",
+        "Data Cleaning",
+        "Make reversible, transparent changes on a working copy while preserving the upload.",
+    )
     datasets = st.session_state.get("datasets", {})
     if not datasets:
-        st.info("Upload a dataset first to begin cleaning.")
+        empty_state("No dataset to clean", "Upload a dataset to activate the cleaning workspace.")
         return
 
     keys = list(datasets)
@@ -47,7 +52,7 @@ def render_cleaning_page() -> None:
         "Dataset",
         keys,
         index=keys.index(active_key) if active_key in keys else 0,
-        format_func=lambda key: key.replace("::", " — ").rstrip(" —"),
+        format_func=dataset_label,
     )
     st.session_state["active_dataset_key"] = selected_key
     loaded = datasets[selected_key]
@@ -61,6 +66,7 @@ def render_cleaning_page() -> None:
     metric_columns[2].metric("Working columns", f"{len(dataframe.columns):,}")
     metric_columns[3].metric("Missing values", f"{int(dataframe.isna().sum().sum()):,}")
 
+    st.caption("Changes are applied only to the working copy and can be reviewed in the preview below.")
     missing_tab, structure_tab, filter_tab = st.tabs(
         ["Missing values and duplicates", "Columns and types", "Filter records"]
     )

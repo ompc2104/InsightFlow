@@ -28,6 +28,7 @@ APPLICATION_MODULES = (
     "services.dashboard_service",
     "utils.file_handler",
     "utils.validators",
+    "utils.ui",
 )
 
 

@@ -5,14 +5,19 @@ from __future__ import annotations
 import streamlit as st
 
 from services.eda_service import EDAError, build_figure
+from utils.ui import dataset_label, empty_state, page_header, style_figure
 
 
 def render_eda_page() -> None:
     """Render chart controls and an interactive Plotly visualization."""
-    st.header("Exploratory Data Analysis")
+    page_header(
+        "Discover patterns",
+        "Exploratory Data Analysis",
+        "Build interactive charts from the active dataset and explore relationships at a glance.",
+    )
     datasets = st.session_state.get("datasets", {})
     if not datasets:
-        st.info("Upload a dataset first to explore its patterns.")
+        empty_state("No dataset to explore", "Upload a dataset to unlock interactive visual analysis.")
         return
 
     keys = list(datasets)
@@ -21,11 +26,12 @@ def render_eda_page() -> None:
         "Dataset",
         keys,
         index=keys.index(active_key) if active_key in keys else 0,
-        format_func=lambda key: key.replace("::", " — ").rstrip(" —"),
+        format_func=dataset_label,
     )
     st.session_state["active_dataset_key"] = selected_key
     dataframe = datasets[selected_key].dataframe
 
+    st.subheader("Chart controls")
     chart_type = st.selectbox(
         "Chart type",
         ["Histogram", "Bar chart", "Line chart", "Scatter plot", "Box plot", "Correlation heatmap"],
@@ -56,6 +62,6 @@ def render_eda_page() -> None:
     except EDAError as error:
         st.warning(str(error))
         return
-    st.plotly_chart(figure, use_container_width=True)
+    st.plotly_chart(style_figure(figure), use_container_width=True)
     st.caption("Charts are calculated from the uploaded dataframe and are not saved automatically.")
 

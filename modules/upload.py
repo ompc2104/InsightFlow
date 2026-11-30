@@ -8,6 +8,7 @@ import streamlit as st
 from config.settings import settings
 from utils.file_handler import get_excel_sheet_names, load_dataset
 from utils.session_state import record_activity
+from utils.ui import empty_state, page_header
 from utils.validators import DatasetValidationError
 
 
@@ -17,8 +18,16 @@ def _dataset_key(file_name: str, sheet_name: str | None) -> str:
 
 def render_upload_page() -> None:
     """Render upload controls, validation feedback, and a dataset preview."""
-    st.header("Upload Dataset")
-    st.write("Upload a CSV or Excel workbook to begin your analytics workflow.")
+    page_header(
+        "Data intake",
+        "Upload Dataset",
+        "Bring in a CSV or Excel workbook and keep the original data safely in session memory.",
+    )
+    st.markdown(
+        '<div class="if-upload-hero"><div class="if-upload-title">Drop a dataset to get started</div>'
+        '<div class="if-upload-copy">CSV, XLSX, and XLSM are supported. Files are validated before analysis and never written to disk.</div></div>',
+        unsafe_allow_html=True,
+    )
     st.caption(
         f"Supported formats: CSV, XLSX, XLSM · Maximum size: "
         f"{settings.max_upload_size_mb} MB · Maximum rows: {settings.max_rows:,}"
@@ -30,7 +39,7 @@ def render_upload_page() -> None:
         help="Files are parsed in memory and are not written to disk during upload.",
     )
     if uploaded_file is None:
-        st.info("Choose a file to see its sheets and preview.")
+        empty_state("Your workspace is ready", "Choose a file above to see worksheet options and a safe preview.")
         return
 
     sheet_name: str | None = None
