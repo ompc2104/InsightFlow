@@ -5,6 +5,7 @@ import streamlit as st
 from modules.upload import render_upload_page
 from modules.profiling import render_profiling_page
 from modules.cleaning import render_cleaning_page
+from modules.eda import render_eda_page
 
 
 st.set_page_config(
@@ -48,6 +49,9 @@ def main() -> None:
         return
     if section == "Data Cleaning":
         render_cleaning_page()
+        return
+    if section == "Exploratory Data Analysis":
+        render_eda_page()
         return
 
     active_dataset = datasets.get(st.session_state.get("active_dataset_key"))
